@@ -1,0 +1,95 @@
+{
+  "id": "ab4cd6b8",
+  "name": "Session 12:39:46 AM",
+  "game": "Valorant",
+  "startTime": "2026-02-26T00:39:46.670102",
+  "endTime": "2026-02-26T00:39:53.688140",
+  "duration": 7,
+  "status": "completed",
+  "snapshots": [
+    {
+      "timestamp": "2026-02-26T00:39:48.678957",
+      "elapsed": 2.0,
+      "dominantEmotion": "neutral",
+      "confidence": 100.0,
+      "emotions": {
+        "happy": 0,
+        "frustrated": 0,
+        "stressed": 0,
+        "neutral": 100,
+        "confident": 0
+      },
+      "movementIntensity": 2.0,
+      "stressLevel": 50.0
+    },
+    {
+      "timestamp": "2026-02-26T00:39:50.679989",
+      "elapsed": 4.0,
+      "dominantEmotion": "neutral",
+      "confidence": 97.0,
+      "emotions": {
+        "happy": 0,
+        "frustrated": 0,
+        "stressed": 0,
+        "neutral": 97,
+        "confident": 1
+      },
+      "movementIntensity": 2.0,
+      "stressLevel": 50.0
+    }
+  ],
+  "analysis": {
+    "summary": "The player's emotional state appears to be neutral throughout the session, with a focus score of 40/100 indicating they may have been somewhat distracted. The mental health score is 80/100, suggesting a relatively stable emotional state. However, the average stress level and stress index are elevated at 50.0% and 50/100 respectively.",
+    "averageEmotions": {
+      "happy": 0.0,
+      "frustrated": 0.0,
+      "stressed": 0.0,
+      "neutral": 98.5,
+      "confident": 0.5
+    },
+    "dominantEmotion": "neutral",
+    "dominantEmotionPct": 100,
+    "emotionCounts": {
+      "neutral": 2
+    },
+    "timeline": [
+      {
+        "time": "00:02",
+        "elapsed": 2.0,
+        "emotions": {
+          "happy": 0.0,
+          "frustrated": 0.0,
+          "stressed": 0.0,
+          "neutral": 100.0,
+          "confident": 0.0
+        },
+        "dominantEmotion": "neutral"
+      },
+      {
+        "time": "00:04",
+        "elapsed": 4.0,
+        "emotions": {
+          "happy": 0.0,
+          "frustrated": 0.0,
+          "stressed": 0.0,
+          "neutral": 97.0,
+          "confident": 1.0
+        },
+        "dominantEmotion": "neutral"
+      }
+    ],
+    "mentalHealthScore": 80,
+    "stressIndex": 50,
+    "focusScore": 40,
+    "avgStress": 50.0,
+    "avgMovement": 2.0,
+    "suggestions": [
+      "Take regular breaks to stretch and move around every 20-30 minutes",
+      "Prioritize sleep to help regulate stress levels and improve focus",
+      "Hydrate adequately before, during, and after the gaming session to maintain energy and cognitive function"
+    ],
+    "peakMoments": [],
+    "totalSnapshots": 2,
+    "analyzedAt": "2026-02-26T00:40:09.195289"
+  }
+}

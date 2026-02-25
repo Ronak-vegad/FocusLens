@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FocusLens – Gaming Expression Intelligence</title>
+    <meta name="description"
+        content="Track your facial expressions during gaming sessions. Get AI-powered mental health insights, focus scores, and personalized wellness suggestions.">
+    <link rel="stylesheet" href="/css/style.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+</head>
+
+<body>
+    <!-- Loading Screen -->
+    <div id="loadingScreen" class="loading-screen">
+        <div class="loader-container">
+            <div class="loader-ring"></div>
+            <h1 class="loader-title">FOCUS<span class="accent">LENS</span></h1>
+            <p class="loader-subtitle">Gaming Expression Intelligence</p>
+            <div class="loader-status" id="loadStatus">Initializing systems...</div>
+            <div class="loader-progress">
+                <div class="loader-progress-bar" id="loadProgress"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ SESSION VIEW ============ -->
+    <div id="sessionView" class="view hidden">
+        <header class="app-header">
+            <div class="header-left">
+                <h1 class="app-title">FOCUS<span class="accent">LENS</span></h1>
+                <span class="app-badge" id="appBadge">READY</span>
+            </div>
+            <div class="header-center">
+                <div class="session-timer" id="sessionTimer">
+                    <span class="timer-icon" id="timerIcon">⏱️</span>
+                    <span class="timer-value" id="timerValue">00:00:00</span>
+                </div>
+            </div>
+            <div class="header-right">
+                <button class="btn-icon" id="btnHistory" title="Session History">📋</button>
+                <button class="btn-icon" id="btnFullscreen" title="Fullscreen">⛶</button>
+            </div>
+        </header>
+
+        <div class="session-content">
+            <!-- Left: Webcam & Controls -->
+            <section class="panel webcam-panel">
+                <div class="panel-header">
+                    <h2>🎭 Expression Detection</h2>
+                    <span class="fps-badge" id="detectionFps">0 FPS</span>
+                </div>
+                <div class="webcam-container">
+                    <video id="webcamVideo" autoplay muted playsinline></video>
+                    <canvas id="emotionCanvas"></canvas>
+                    <div class="emotion-overlay-info">
+                        <div class="current-emotion" id="currentEmotion">
+                            <span class="emotion-emoji" id="emotionEmoji">😐</span>
+                            <span class="emotion-label" id="emotionLabel">Neutral</span>
+                            <span class="emotion-confidence" id="emotionConfidence">0%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Session Control Bar -->
+                <div class="session-controls">
+                    <div class="session-input-row" id="sessionInputRow">
+                        <input type="text" id="sessionName" class="session-input"
+                            placeholder="Session name (e.g., Valorant Ranked)" maxlength="50">
+                        <input type="text" id="gameName" class="session-input session-input-small" placeholder="Game"
+                            maxlength="30" value="Valorant">
+                    </div>
+                    <div class="session-btn-row">
+                        <button class="btn-session btn-start" id="btnStartSession">
+                            <span class="btn-icon-inner">▶</span> Start Session
+                        </button>
+                        <button class="btn-session btn-stop hidden" id="btnStopSession">
+                            <span class="btn-icon-inner">⏹</span> End Session
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right: Live Emotion Data -->
+            <section class="panel data-panel">
+                <!-- Emotion Bars -->
+                <div class="panel-header">
+                    <h2>📊 Live Emotions</h2>
+                    <span class="snapshot-badge" id="snapshotCount">0 snapshots</span>
+                </div>
+                <div class="emotion-bars" id="emotionBars">
+                    <div class="emotion-bar-item">
+                        <span class="bar-label">😊 Happy</span>
+                        <div class="bar-track">
+                            <div class="bar-fill happy" id="barHappy" style="width:0%"></div>
+                        </div>
+                        <span class="bar-value" id="valHappy">0%</span>
+                    </div>
+                    <div class="emotion-bar-item">
+                        <span class="bar-label">😤 Frustrated</span>
+                        <div class="bar-track">
+                            <div class="bar-fill frustrated" id="barFrustrated" style="width:0%"></div>
+                        </div>
+                        <span class="bar-value" id="valFrustrated">0%</span>
+                    </div>
+                    <div class="emotion-bar-item">
+                        <span class="bar-label">😰 Stressed</span>
+                        <div class="bar-track">
+                            <div class="bar-fill stressed" id="barStressed" style="width:0%"></div>
+                        </div>
+                        <span class="bar-value" id="valStressed">0%</span>
+                    </div>
+                    <div class="emotion-bar-item">
+                        <span class="bar-label">😐 Neutral</span>
+                        <div class="bar-track">
+                            <div class="bar-fill neutral" id="barNeutral" style="width:0%"></div>
+                        </div>
+                        <span class="bar-value" id="valNeutral">0%</span>
+                    </div>
+                    <div class="emotion-bar-item">
+                        <span class="bar-label">😎 Confident</span>
+                        <div class="bar-track">
+                            <div class="bar-fill confident" id="barConfident" style="width:0%"></div>
+                        </div>
+                        <span class="bar-value" id="valConfident">0%</span>
+                    </div>
+                </div>
+
+                <!-- Movement & Stress Meters -->
+                <div class="meters-section">
+                    <div class="meter-card">
+                        <span class="meter-label">🏃 Movement</span>
+                        <div class="meter-ring">
+                            <svg viewBox="0 0 100 100">
+                                <circle class="meter-bg" cx="50" cy="50" r="40" />
+                                <circle class="meter-fill movement" cx="50" cy="50" r="40" id="movementCircle" />
+                            </svg>
+                            <span class="meter-value" id="movementValue">0</span>
+                        </div>
+                    </div>
+                    <div class="meter-card">
+                        <span class="meter-label">🎤 Stress</span>
+                        <div class="meter-ring">
+                            <svg viewBox="0 0 100 100">
+                                <circle class="meter-bg" cx="50" cy="50" r="40" />
+                                <circle class="meter-fill stress" cx="50" cy="50" r="40" id="stressCircle" />
+                            </svg>
+                            <span class="meter-value" id="stressValue">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mini Live Timeline -->
+                <div class="mini-timeline-section">
+                    <div class="panel-header">
+                        <h2>📈 Live Timeline</h2>
+                        <span class="time-range">Last 30 seconds</span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="liveTimeline"></canvas>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- ============ REPORT VIEW ============ -->
+    <div id="reportView" class="view hidden">
+        <header class="app-header">
+            <div class="header-left">
+                <button class="btn-back" id="btnBackFromReport">← Back</button>
+                <h1 class="app-title">FOCUS<span class="accent">LENS</span></h1>
+            </div>
+            <div class="header-center">
+                <span class="report-title" id="reportTitle">Session Report</span>
+            </div>
+            <div class="header-right">
+                <span class="report-meta" id="reportMeta"></span>
+            </div>
+        </header>
+
+        <div class="report-content">
+            <!-- Score Cards Row -->
+            <div class="score-cards-row">
+                <div class="score-card" id="cardMentalHealth">
+                    <div class="score-ring">
+                        <svg viewBox="0 0 120 120">
+                            <circle class="score-ring-bg" cx="60" cy="60" r="50" />
+                            <circle class="score-ring-fill mental-health" cx="60" cy="60" r="50"
+                                id="ringMentalHealth" />
+                        </svg>
+                        <div class="score-ring-value">
+                            <span class="score-number" id="scoreMentalHealth">--</span>
+                            <span class="score-unit">/100</span>
+                        </div>
+                    </div>
+                    <span class="score-label">Mental Health</span>
+                </div>
+                <div class="score-card" id="cardFocus">
+                    <div class="score-ring">
+                        <svg viewBox="0 0 120 120">
+                            <circle class="score-ring-bg" cx="60" cy="60" r="50" />
+                            <circle class="score-ring-fill focus" cx="60" cy="60" r="50" id="ringFocus" />
+                        </svg>
+                        <div class="score-ring-value">
+                            <span class="score-number" id="scoreFocus">--</span>
+                            <span class="score-unit">/100</span>
+                        </div>
+                    </div>
+                    <span class="score-label">Focus Score</span>
+                </div>
+                <div class="score-card" id="cardStress">
+                    <div class="score-ring">
+                        <svg viewBox="0 0 120 120">
+                            <circle class="score-ring-bg" cx="60" cy="60" r="50" />
+                            <circle class="score-ring-fill stress-score" cx="60" cy="60" r="50" id="ringStress" />
+                        </svg>
+                        <div class="score-ring-value">
+                            <span class="score-number" id="scoreStress">--</span>
+                            <span class="score-unit">/100</span>
+                        </div>
+                    </div>
+                    <span class="score-label">Stress Index</span>
+                </div>
+                <div class="score-card stats-card">
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <span class="stat-value" id="statDuration">--:--</span>
+                            <span class="stat-label">Duration</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-value" id="statSnapshots">0</span>
+                            <span class="stat-label">Snapshots</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-value" id="statDominant">--</span>
+                            <span class="stat-label">Dominant</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-value" id="statAvgStress">0%</span>
+                            <span class="stat-label">Avg Stress</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="report-charts-row">
+                <div class="panel chart-panel-report">
+                    <div class="panel-header">
+                        <h2>📈 Emotion Timeline</h2>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="timelineChart"></canvas>
+                    </div>
+                </div>
+                <div class="panel chart-panel-report chart-panel-small">
+                    <div class="panel-header">
+                        <h2>🎯 Emotion Distribution</h2>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="distributionChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Insights Row -->
+            <div class="report-insights-row">
+                <div class="panel insight-panel">
+                    <div class="panel-header">
+                        <h2>🧠 AI Analysis</h2>
+                        <span class="ai-badge">Powered by Ollama</span>
+                    </div>
+                    <div class="ai-summary" id="aiSummary">
+                        <p>Analyzing session data...</p>
+                    </div>
+                </div>
+                <div class="panel suggestion-panel">
+                    <div class="panel-header">
+                        <h2>💡 Wellness Suggestions</h2>
+                    </div>
+                    <div class="suggestions-list" id="suggestionsList">
+                        <!-- Filled by JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Peak Moments -->
+            <div class="report-peaks-row" id="peakMomentsSection">
+                <div class="panel peaks-panel">
+                    <div class="panel-header">
+                        <h2>⚡ Peak Moments</h2>
+                    </div>
+                    <div class="peaks-timeline" id="peaksTimeline">
+                        <!-- Filled by JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ HISTORY VIEW ============ -->
+    <div id="historyView" class="view hidden">
+        <header class="app-header">
+            <div class="header-left">
+                <button class="btn-back" id="btnBackFromHistory">← Back</button>
+                <h1 class="app-title">FOCUS<span class="accent">LENS</span></h1>
+            </div>
+            <div class="header-center">
+                <span class="report-title">Session History</span>
+            </div>
+            <div class="header-right"></div>
+        </header>
+
+        <div class="history-content">
+            <div class="history-grid" id="historyGrid">
+                <!-- Filled by JS -->
+            </div>
+            <div class="history-empty hidden" id="historyEmpty">
+                <span class="empty-icon">📋</span>
+                <h3>No Sessions Yet</h3>
+                <p>Start your first expression tracking session to see it here.</p>
+                <button class="btn-primary" id="btnNewSessionFromHistory">Start New Session</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="/js/emotion-detector.js"></script>
+    <script src="/js/pose-tracker.js"></script>
+    <script src="/js/audio-analyzer.js"></script>
+    <script src="/js/session-recorder.js"></script>
+    <script src="/js/session-dashboard.js"></script>
+    <script src="/js/app.js"></script>
+</body>
+
+</html>
